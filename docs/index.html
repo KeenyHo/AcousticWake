@@ -1,0 +1,1127 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>声学觉醒 Acoustic Wake v2.0.0 — 官方全平台声学校准与母带参考软件 | sxjx.fun</title>
+  <meta name="description" content="声学觉醒（Acoustic Wake）官方全平台声学校准与母带参考软件，配合声学觉醒官网 sxjx.fun 测量报告使用。支持 Windows APO / Virtual ASIO / macOS CoreAudio HAL / VST3 / AU / Linux，全链路 64-bit 零相位引擎与 214 条声学曲线。" />
+  <link rel="icon" type="image/png" href="assets/images/logo.png" />
+  <style>
+    :root {
+      --bg-0: #08090d;
+      --bg-1: #0e1017;
+      --bg-2: #151822;
+      --bg-3: #1c202d;
+      --border: rgba(255, 255, 255, 0.08);
+      --border-gold: rgba(229, 189, 91, 0.34);
+      --gold: #e5bd5b;
+      --gold-bright: #f6dc93;
+      --gold-dim: #a88635;
+      --green: #22c55e;
+      --green-soft: #86efac;
+      --cyan: #38bdf8;
+      --purple: #a78bfa;
+      --text-1: #f5f7fb;
+      --text-2: #b4bccb;
+      --text-3: #7d8699;
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --shadow-gold: 0 20px 60px rgba(0, 0, 0, 0.55), 0 0 40px rgba(229, 189, 91, 0.08);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", "Segoe UI", sans-serif;
+      background: var(--bg-0);
+      color: var(--text-1);
+      line-height: 1.65;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: inherit; text-decoration: none; }
+
+    /* Background Atmosphere */
+    .bg-mesh {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      background:
+        radial-gradient(ellipse 68% 45% at 15% 0%, rgba(229, 189, 91, 0.12), transparent 62%),
+        radial-gradient(ellipse 52% 40% at 88% 12%, rgba(34, 197, 94, 0.08), transparent 60%),
+        radial-gradient(ellipse 60% 45% at 50% 100%, rgba(56, 189, 248, 0.07), transparent 65%),
+        linear-gradient(180deg, #08090d 0%, #0b0d13 50%, #08090d 100%);
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* Navbar */
+    .nav {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      background: rgba(8, 9, 13, 0.78);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 68px;
+      gap: 16px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+    .brand img {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      box-shadow: 0 0 20px rgba(229, 189, 91, 0.28);
+    }
+    .brand-title {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .brand-tag {
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(229, 189, 91, 0.14);
+      color: var(--gold-bright);
+      border: 1px solid rgba(229, 189, 91, 0.35);
+    }
+    .brand-sub {
+      font-size: 11.5px;
+      color: var(--text-3);
+      display: block;
+      margin-top: -1px;
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      font-size: 13.5px;
+      color: var(--text-2);
+    }
+    .nav-links a:hover { color: var(--gold-bright); }
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 18px;
+      border-radius: 10px;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease, background 0.18s ease;
+      border: 1px solid transparent;
+      white-space: nowrap;
+    }
+    .btn:hover { transform: translateY(-1px); }
+    .btn-gold {
+      background: linear-gradient(135deg, #f3d582 0%, #d4a034 100%);
+      color: #101116;
+      box-shadow: 0 8px 26px rgba(229, 189, 91, 0.26);
+    }
+    .btn-gold:hover {
+      box-shadow: 0 12px 34px rgba(229, 189, 91, 0.38);
+    }
+    .btn-outline-gold {
+      background: rgba(229, 189, 91, 0.08);
+      border-color: rgba(229, 189, 91, 0.42);
+      color: var(--gold-bright);
+    }
+    .btn-outline-gold:hover {
+      background: rgba(229, 189, 91, 0.16);
+      border-color: var(--gold);
+    }
+    .btn-dark {
+      background: rgba(255, 255, 255, 0.05);
+      border-color: var(--border);
+      color: var(--text-1);
+    }
+    .btn-dark:hover {
+      background: rgba(255, 255, 255, 0.09);
+      border-color: rgba(255, 255, 255, 0.2);
+    }
+    .btn-lg {
+      padding: 13px 24px;
+      font-size: 15px;
+      border-radius: 12px;
+    }
+
+    /* Hero */
+    .hero {
+      padding: 72px 0 56px;
+      text-align: center;
+      position: relative;
+    }
+    .official-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      padding: 6px 15px;
+      border-radius: 999px;
+      background: rgba(229, 189, 91, 0.1);
+      border: 1px solid rgba(229, 189, 91, 0.36);
+      color: var(--gold-bright);
+      font-size: 12.5px;
+      font-weight: 600;
+      margin-bottom: 22px;
+    }
+    .pulse-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 0 4px rgba(34, 197, 94, 0.22);
+    }
+    .hero h1 {
+      font-size: clamp(32px, 5vw, 54px);
+      font-weight: 800;
+      line-height: 1.16;
+      letter-spacing: -0.02em;
+      margin-bottom: 18px;
+    }
+    .text-gold-grad {
+      background: linear-gradient(120deg, #fff2c7 0%, #e5bd5b 50%, #c89128 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .hero-desc {
+      max-width: 760px;
+      margin: 0 auto 28px;
+      font-size: 16.5px;
+      color: var(--text-2);
+    }
+    .hero-desc strong { color: var(--text-1); }
+    .hero-desc a {
+      color: var(--gold-bright);
+      border-bottom: 1px dashed rgba(229, 189, 91, 0.6);
+      font-weight: 600;
+    }
+    .hero-cta {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+      margin-bottom: 26px;
+    }
+    .hero-meta {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 18px;
+      font-size: 12.5px;
+      color: var(--text-3);
+      margin-bottom: 42px;
+    }
+    .hero-meta span {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .hero-meta i {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--gold);
+      display: inline-block;
+    }
+
+    /* Official Companion Notice Card */
+    .sxjx-banner {
+      max-width: 980px;
+      margin: 0 auto 40px;
+      padding: 20px 24px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, rgba(229, 189, 91, 0.11), rgba(21, 24, 34, 0.92) 48%, rgba(34, 197, 94, 0.08));
+      border: 1px solid var(--border-gold);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      text-align: left;
+      flex-wrap: wrap;
+    }
+    .sxjx-banner-left {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      flex: 1;
+      min-width: 260px;
+    }
+    .sxjx-icon-box {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: rgba(229, 189, 91, 0.16);
+      border: 1px solid rgba(229, 189, 91, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      flex-shrink: 0;
+    }
+    .sxjx-banner h3 {
+      font-size: 15.5px;
+      color: var(--gold-bright);
+      margin-bottom: 4px;
+    }
+    .sxjx-banner p {
+      font-size: 13.5px;
+      color: var(--text-2);
+    }
+
+    /* Hero Screen Frame */
+    .hero-frame {
+      max-width: 1060px;
+      margin: 0 auto;
+      border-radius: 18px;
+      padding: 10px;
+      background: linear-gradient(180deg, rgba(229, 189, 91, 0.22), rgba(255, 255, 255, 0.04));
+      box-shadow: var(--shadow-gold);
+    }
+    .hero-frame img {
+      width: 100%;
+      display: block;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    /* Sections */
+    section {
+      padding: 68px 0;
+    }
+    .sec-head {
+      text-align: center;
+      max-width: 720px;
+      margin: 0 auto 40px;
+    }
+    .sec-kicker {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 10px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+    .sec-head h2 {
+      font-size: clamp(24px, 3.4vw, 34px);
+      font-weight: 800;
+      margin-bottom: 12px;
+      letter-spacing: -0.015em;
+    }
+    .sec-head p {
+      color: var(--text-2);
+      font-size: 15px;
+    }
+
+    /* 3-Step Workflow */
+    .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+    }
+    .step-card {
+      background: linear-gradient(180deg, rgba(24, 28, 39, 0.92), rgba(15, 18, 26, 0.96));
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 26px;
+      position: relative;
+      transition: border-color 0.2s ease, transform 0.2s ease;
+    }
+    .step-card:hover {
+      border-color: var(--border-gold);
+      transform: translateY(-2px);
+    }
+    .step-num {
+      display: inline-block;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 14px;
+    }
+    .step-1 .step-num { background: rgba(56, 189, 248, 0.15); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.35); }
+    .step-2 .step-num { background: rgba(34, 197, 94, 0.15); color: #86efac; border: 1px solid rgba(34, 197, 94, 0.35); }
+    .step-3 .step-num { background: rgba(229, 189, 91, 0.16); color: #f6dc93; border: 1px solid rgba(229, 189, 91, 0.42); }
+    .step-card h3 {
+      font-size: 18px;
+      margin-bottom: 10px;
+    }
+    .step-card p {
+      font-size: 14px;
+      color: var(--text-2);
+      margin-bottom: 16px;
+    }
+    .step-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .chip {
+      font-size: 11.5px;
+      padding: 4px 10px;
+      border-radius: 7px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      color: var(--text-2);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    /* Interactive Gallery */
+    .gallery-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 24px;
+    }
+    .tab-btn {
+      padding: 9px 16px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text-2);
+      border: 1px solid var(--border);
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+    .tab-btn:hover {
+      color: var(--text-1);
+      border-color: rgba(229, 189, 91, 0.3);
+    }
+    .tab-btn.active {
+      background: rgba(229, 189, 91, 0.16);
+      color: var(--gold-bright);
+      border-color: var(--gold);
+      box-shadow: 0 0 22px rgba(229, 189, 91, 0.18);
+    }
+    .gallery-stage {
+      background: linear-gradient(180deg, rgba(22, 25, 36, 0.9), rgba(13, 15, 22, 0.96));
+      border: 1px solid var(--border-gold);
+      border-radius: 18px;
+      padding: 18px;
+      box-shadow: var(--shadow-gold);
+    }
+    .gallery-img-wrap {
+      background: #06070a;
+      border-radius: 12px;
+      overflow: hidden;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 280px;
+    }
+    .gallery-img-wrap img {
+      max-width: 100%;
+      max-height: 620px;
+      width: auto;
+      height: auto;
+      display: block;
+      border-radius: 10px;
+    }
+    .gallery-caption {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      margin-top: 14px;
+      padding: 4px 6px;
+      flex-wrap: wrap;
+    }
+    .gallery-caption h4 { font-size: 15.5px; color: var(--gold-bright); }
+    .gallery-caption p { font-size: 13.5px; color: var(--text-2); }
+
+    /* Features Grid */
+    .feat-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 20px;
+    }
+    .feat-card {
+      background: linear-gradient(180deg, rgba(23, 26, 36, 0.92), rgba(14, 16, 23, 0.96));
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 26px;
+    }
+    .feat-card h3 {
+      font-size: 17.5px;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .feat-badge {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+      background: rgba(229, 189, 91, 0.14);
+      border: 1px solid rgba(229, 189, 91, 0.35);
+    }
+    .feat-card p {
+      font-size: 14px;
+      color: var(--text-2);
+      margin-bottom: 14px;
+    }
+    .feat-list {
+      list-style: none;
+      display: grid;
+      gap: 8px;
+      font-size: 13.5px;
+      color: var(--text-2);
+    }
+    .feat-list li::before {
+      content: "▸ ";
+      color: var(--gold);
+      font-weight: 700;
+    }
+
+    /* Phase Table */
+    .table-wrap {
+      overflow-x: auto;
+      background: rgba(16, 19, 27, 0.9);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 640px;
+      font-size: 14px;
+    }
+    th, td {
+      padding: 14px 18px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+    th {
+      color: var(--gold-bright);
+      font-weight: 700;
+      background: rgba(229, 189, 91, 0.06);
+      font-size: 13px;
+    }
+    tr:last-child td { border-bottom: none; }
+    tr.highlight td { background: rgba(229, 189, 91, 0.05); }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; }
+    .tag-green {
+      color: var(--green-soft);
+      background: rgba(34, 197, 94, 0.14);
+      border: 1px solid rgba(34, 197, 94, 0.35);
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .tag-gold {
+      color: var(--gold-bright);
+      background: rgba(229, 189, 91, 0.14);
+      border: 1px solid rgba(229, 189, 91, 0.35);
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    /* Download Section */
+    .dl-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 22px;
+      margin-bottom: 24px;
+    }
+    .dl-card {
+      background: linear-gradient(160deg, rgba(26, 30, 42, 0.95), rgba(14, 16, 23, 0.98));
+      border: 1px solid var(--border-gold);
+      border-radius: var(--radius-lg);
+      padding: 28px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 18px;
+    }
+    .dl-card.mac {
+      border-color: rgba(56, 189, 248, 0.38);
+    }
+    .dl-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .dl-card h3 { font-size: 20px; }
+    .dl-sub { color: var(--text-3); font-size: 13px; margin-top: 4px; }
+    .dl-items {
+      list-style: none;
+      display: grid;
+      gap: 8px;
+      font-size: 13.5px;
+      color: var(--text-2);
+    }
+    .dl-items li::before { content: "✓ "; color: var(--green); font-weight: 700; }
+    .dl-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .plugin-strip {
+      background: rgba(18, 21, 30, 0.88);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 22px 26px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      flex-wrap: wrap;
+    }
+    .plugin-strip h4 { font-size: 16px; margin-bottom: 4px; }
+    .plugin-strip p { font-size: 13px; color: var(--text-3); }
+    .plugin-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    /* Docs Grid */
+    .docs-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+    }
+    .doc-card {
+      background: rgba(18, 21, 30, 0.86);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      transition: border-color 0.2s ease, transform 0.2s ease;
+      display: block;
+    }
+    .doc-card:hover {
+      border-color: var(--border-gold);
+      transform: translateY(-2px);
+    }
+    .doc-card h4 { font-size: 15px; margin-bottom: 6px; color: var(--gold-bright); }
+    .doc-card p { font-size: 13px; color: var(--text-2); }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 38px 0 46px;
+      margin-top: 24px;
+      color: var(--text-3);
+      font-size: 13px;
+    }
+    .footer-inner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .footer-links {
+      display: flex;
+      gap: 18px;
+      flex-wrap: wrap;
+    }
+    .footer-links a:hover { color: var(--gold-bright); }
+
+    @media (max-width: 960px) {
+      .steps-grid { grid-template-columns: 1fr; }
+      .feat-grid { grid-template-columns: 1fr; }
+      .dl-grid { grid-template-columns: 1fr; }
+      .docs-grid { grid-template-columns: repeat(2, 1fr); }
+      .nav-links { display: none; }
+    }
+    @media (max-width: 560px) {
+      .docs-grid { grid-template-columns: 1fr; }
+      .hero { padding-top: 46px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-mesh"></div>
+
+  <!-- Navbar -->
+  <header class="nav">
+    <div class="container nav-inner">
+      <a class="brand" href="#">
+        <img src="assets/images/logo.png" alt="声学觉醒 Logo" />
+        <div>
+          <div class="brand-title">声学觉醒 <span class="brand-tag">官方软件</span></div>
+          <span class="brand-sub">Acoustic Wake v2.0.0 · 配合 sxjx.fun 使用</span>
+        </div>
+      </a>
+      <nav class="nav-links">
+        <a href="#workflow">配合 sxjx.fun</a>
+        <a href="#preview">界面预览</a>
+        <a href="#features">核心引擎</a>
+        <a href="#download">全平台下载</a>
+        <a href="#docs">使用文档</a>
+      </nav>
+      <div class="nav-actions">
+        <a class="btn btn-dark" href="https://github.com/KeenyHo/AcousticWake" target="_blank" rel="noopener">GitHub</a>
+        <a class="btn btn-gold" href="https://sxjx.fun" target="_blank" rel="noopener">官网 sxjx.fun ↗</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero -->
+  <section class="hero">
+    <div class="container">
+      <div class="official-pill">
+        <span class="pulse-dot"></span>
+        <span>声学觉醒（sxjx.fun）官方全平台软件 · v2.0.0 正式发布</span>
+      </div>
+
+      <h1>
+        让每一次聆听与混音<br />
+        进入 <span class="text-gold-grad">64-bit 零相位声学觉醒</span>
+      </h1>
+
+      <p class="hero-desc">
+        <strong>声学觉醒（Acoustic Wake）</strong>是 <a href="https://sxjx.fun" target="_blank" rel="noopener">声学觉醒官网（sxjx.fun）</a> 官方配套桌面端与插件套装。
+        在官网完成声学实测后，离线导入二维码 / JSON / 分享链接，即可在 <strong>Windows / macOS / Linux</strong> 全系统与主流 DAW 中实时落地零相位精准校准，并自由叠加 <strong>214 条实测与行业标准声学曲线</strong>。
+      </p>
+
+      <div class="hero-cta">
+        <a class="btn btn-gold btn-lg" href="#download">立即下载 v2.0.0 完整套件 ↓</a>
+        <a class="btn btn-outline-gold btn-lg" href="https://sxjx.fun" target="_blank" rel="noopener">前往 sxjx.fun 测出你的报告 ↗</a>
+        <a class="btn btn-dark btn-lg" href="https://sxjx.fun/lab.html" target="_blank" rel="noopener">数据解析实验室 lab.html ↗</a>
+      </div>
+
+      <div class="hero-meta">
+        <span><i></i>开发者：何岸文</span>
+        <span><i></i>全链路 64-bit 双精度浮点</span>
+        <span><i></i>Windows APO / Virtual ASIO / macOS CoreAudio HAL</span>
+        <span><i></i>通过 Steinberg vst3validator &amp; Apple auval 认证</span>
+      </div>
+
+      <!-- sxjx.fun Official Companion Highlight -->
+      <div class="sxjx-banner">
+        <div class="sxjx-banner-left">
+          <div class="sxjx-icon-box">📡</div>
+          <div>
+            <h3>官方协同提示：本软件需配合声学觉醒网页端（sxjx.fun）发挥完整实力</h3>
+            <p>先在 <strong>sxjx.fun</strong> 使用手机测量你的音箱、车载或耳机频响并生成官方报告，再拖入本软件本地离线解析（零上传）实现全系统 / DAW 实时校准；同时亦内置 214 条参考曲线支持即开即用母带试听。</p>
+          </div>
+        </div>
+        <a class="btn btn-outline-gold" href="https://sxjx.fun" target="_blank" rel="noopener">打开 sxjx.fun 开始测量 ↗</a>
+      </div>
+
+      <div class="hero-frame">
+        <img src="assets/images/preview-2-precal.png" alt="声学觉醒 v2.0 主界面：前置校准与六段声学诊断" />
+      </div>
+    </div>
+  </section>
+
+  <!-- 3-Step Workflow -->
+  <section id="workflow">
+    <div class="container">
+      <div class="sec-head">
+        <div class="sec-kicker">OFFICIAL WORKFLOW · SXJX.FUN</div>
+        <h2>三步完成「实测 → 离线校准 → 全平台监听」闭环</h2>
+        <p>与 <a href="https://sxjx.fun/lab.html" target="_blank" rel="noopener" style="color:var(--gold-bright);">sxjx.fun/lab.html</a> 1:1 同步算法口径，无需折腾繁琐路由，30 秒上手。</p>
+      </div>
+
+      <div class="steps-grid">
+        <div class="step-card step-1">
+          <span class="step-num">STEP 01</span>
+          <h3>在 sxjx.fun 完成声学测量</h3>
+          <p>访问声学觉醒官网，测量你的桌面音箱、监听系统、车载音响或耳机，获取专属声学诊断报告、黑金二维码海报或 `_rep.json` 文件。</p>
+          <div class="step-chips">
+            <span class="chip">https://sxjx.fun</span>
+            <span class="chip">sxjx.fun/lab.html</span>
+            <span class="chip">_rep.json</span>
+          </div>
+        </div>
+
+        <div class="step-card step-2">
+          <span class="step-num">STEP 02</span>
+          <h3>本地离线导入 · 零上传解析</h3>
+          <p>打开本软件「前置校准」页，拖入二维码报告图片、导入 JSON，或直接按 Ctrl+V / Cmd+V 粘贴 `s.html?d=...` 链接，纯本地解码零联网。</p>
+          <div class="step-chips">
+            <span class="chip">QR 离线解码</span>
+            <span class="chip">PCHIP / 1/6 / 1/3 Oct</span>
+            <span class="chip">六段频响诊断</span>
+          </div>
+        </div>
+
+        <div class="step-card step-3">
+          <span class="step-num">STEP 03</span>
+          <h3>全系统接管 &amp; DAW 零相位校准</h3>
+          <p>开启 Windows APO / Virtual ASIO 或 macOS CoreAudio HAL 接管全系统音乐视频；混音时挂入 VST3 / AU 插件，叠加 214 条目标曲线实时试听或一键导出。</p>
+          <div class="step-chips">
+            <span class="chip">单级合并卷积</span>
+            <span class="chip">31 段拖拽微调</span>
+            <span class="chip">导出 JSON / APO.txt</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Interactive UI Gallery -->
+  <section id="preview">
+    <div class="container">
+      <div class="sec-head">
+        <div class="sec-kicker">INTERFACE GALLERY</div>
+        <h2>黑金声学界面 · 完整工作流实拍预览</h2>
+        <p>点击下方标签切换查看前置校准、214 条曲线微调、精简母带总线条以及 Windows / macOS 音频引擎向导。</p>
+      </div>
+
+      <div class="gallery-tabs" id="galleryTabs">
+        <button class="tab-btn active" data-idx="0">前置校准与六段诊断</button>
+        <button class="tab-btn" data-idx="1">214 条曲线与拖拽微调</button>
+        <button class="tab-btn" data-idx="2">欢迎页与三路导入</button>
+        <button class="tab-btn" data-idx="3">660×270 精简总线模式</button>
+        <button class="tab-btn" data-idx="4">Windows APO / ASIO 引擎</button>
+        <button class="tab-btn" data-idx="5">macOS CoreAudio HAL 引擎</button>
+      </div>
+
+      <div class="gallery-stage">
+        <div class="gallery-img-wrap">
+          <img id="galleryImg" src="assets/images/preview-2-precal.png" alt="界面预览" />
+        </div>
+        <div class="gallery-caption">
+          <div>
+            <h4 id="galleryTitle">前置校准与六段频响诊断</h4>
+            <p id="galleryDesc">完整呈现检测评分、信噪比 SNR、时钟漂移、实测频响、前置校准补偿与六段声学诊断，与 sxjx.fun/lab.html 1:1 一致。</p>
+          </div>
+          <span class="tag-gold" id="galleryTag">同步 sxjx.fun/lab.html</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Core Features & Phase Modes -->
+  <section id="features">
+    <div class="container">
+      <div class="sec-head">
+        <div class="sec-kicker">64-BIT ACOUSTIC ENGINE</div>
+        <h2>硬核音频工程规格，兼顾日常聆听与专业母带</h2>
+        <p>从零相位线性卷积到 0 ms 最小相位，从防爆音稳压到多设备曲线盲测，一套工具覆盖四种专业场景。</p>
+      </div>
+
+      <div class="feat-grid" style="margin-bottom: 28px;">
+        <div class="feat-card">
+          <h3><span class="feat-badge">🎛</span> 214 条内置声学曲线 &amp; 拖拽微调</h3>
+          <p>覆盖 15 大类、48 个子分类共 214 条实测与行业标准声学曲线，支持任意叠加到前置校准之上。</p>
+          <ul class="feat-list">
+            <li>15 条声学觉醒官方推荐曲线（车载最佳听感、路噪补偿、哈曼音箱/耳机等）</li>
+            <li>B&amp;K 1974、Harman 2013/2018/2019、Dirac Live、ISO 226、Cinema X-Curve</li>
+            <li>支持点调 / 柔和 / 宽带三种画笔直接在曲线图拖拽 31 段控制点并另存</li>
+            <li>支持 A/B 槽位对比、叠加视图，以及 REW / AutoEQ / GraphicEQ 曲线导入</li>
+          </ul>
+        </div>
+
+        <div class="feat-card">
+          <h3><span class="feat-badge">⚡</span> Windows &amp; macOS 全系统无损路由</h3>
+          <p>针对不同声卡配置提供零冲突路由向导，关闭窗口常驻托盘/菜单栏，退出自动安全还原。</p>
+          <ul class="feat-list">
+            <li>Windows APO：无 ASIO 声卡一键接管全系统播放，自动备份原厂注册表支持秒级还原</li>
+            <li>Virtual ASIO：支持硬件 ASIO 直通，完整保留原声卡所有麦克风输入通道</li>
+            <li>macOS CoreAudio HAL：纯用户态虚拟声卡，免内核扩展、免降级 SIP、无需重启</li>
+            <li>DAW 混音最推荐直接挂载原生 VST3 / Audio Unit 插件，由宿主自动完成 PDC 延时补偿</li>
+          </ul>
+        </div>
+
+        <div class="feat-card">
+          <h3><span class="feat-badge">🛡</span> 智能自动防爆音 &amp; 响度自动匹配</h3>
+          <p>听感对比绝不因音量差误判，大幅提升低频或切换曲线时永不削波爆音。</p>
+          <ul class="feat-list">
+            <li>内置自动防爆音（默认开启）：超 -0.3 dBFS 瞬间无失真拉低稳压，零抽吸感</li>
+            <li>切换或微调曲线后，稳压衰减以 +1.5 dB/秒 缓慢平稳回升</li>
+            <li>ITU-R BS.1770-4 K 计权响度自动匹配 + 30 ms 无缝交叉渐变</li>
+            <li>关闭防爆音即可解锁 -24.0 dB ~ +12.0 dB 手动输出控制（双击归零）</li>
+          </ul>
+        </div>
+
+        <div class="feat-card">
+          <h3><span class="feat-badge">🧩</span> 精简常驻总线模式 &amp; 成品导出</h3>
+          <p>不占屏幕空间的 660×270 硬件感监测条，以及面向硬件 DSP / Equalizer APO 的成品导出。</p>
+          <ul class="feat-list">
+            <li>一键缩为 660×270 迷你监测条，保留实时频谱、前置/目标开关、相位与电平表</li>
+            <li>前置校准 + 目标曲线自动合并为单级卷积，零额外叠加延迟</li>
+            <li>支持一键导出叠加后的声学觉醒校准 JSON 与 Equalizer APO / Peace `.txt`</li>
+            <li>全平台静态内嵌字体与解码库，零外部运行库依赖，开箱即用</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- 5 Phase Modes Table -->
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>五档相位引擎</th>
+              <th>卷积抽头 / 内核</th>
+              <th>延迟 @ 48 kHz</th>
+              <th>相位特性</th>
+              <th>适用场景</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="highlight">
+              <td><strong>试听 1024</strong> <span class="tag-gold">默认</span></td>
+              <td class="mono">1024 taps (512 smp)</td>
+              <td class="mono">10.7 ms</td>
+              <td><span class="tag-green">0.000° 零相位</span></td>
+              <td>日常听歌、观影音画同步、DAW 快速盲测试听</td>
+            </tr>
+            <tr>
+              <td><strong>均衡 2048</strong></td>
+              <td class="mono">2048 taps (1024 smp)</td>
+              <td class="mono">21.3 ms</td>
+              <td><span class="tag-green">0.000° 零相位</span></td>
+              <td>混音细调与中低频精准参考</td>
+            </tr>
+            <tr>
+              <td><strong>标准 4096</strong></td>
+              <td class="mono">4096 taps (2048 smp)</td>
+              <td class="mono">42.7 ms</td>
+              <td><span class="tag-green">0.000° 零相位</span></td>
+              <td>录音室严肃声学校准与高精度母带参考</td>
+            </tr>
+            <tr>
+              <td><strong>母带 8192</strong></td>
+              <td class="mono">8192 taps (4096 smp)</td>
+              <td class="mono">85.3 ms</td>
+              <td><span class="tag-green">0.000° 零相位</span></td>
+              <td>极限 20 Hz 超低频分辨率，最终母带检验</td>
+            </tr>
+            <tr>
+              <td><strong>零延迟 0ms</strong></td>
+              <td class="mono">最小相位 (希尔伯特/实倒谱)</td>
+              <td class="mono"><strong>0.0 ms</strong></td>
+              <td>最小相位无预振铃</td>
+              <td>实时录人声、乐器演奏、竞技游戏零延迟监听</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- Download Hub -->
+  <section id="download">
+    <div class="container">
+      <div class="sec-head">
+        <div class="sec-kicker">OFFICIAL DOWNLOADS · v2.0.0</div>
+        <h2>下载声学觉醒 v2.0.0 完整正式版</h2>
+        <p>全部安装包均托管于 GitHub Releases 官方发布通道，macOS 通用版已通过 Steinberg <code>vst3validator</code> 与 Apple <code>auval</code> 严格验证。</p>
+      </div>
+
+      <div class="dl-grid">
+        <!-- Windows Card -->
+        <div class="dl-card">
+          <div>
+            <div class="dl-top">
+              <div>
+                <h3>Windows 10 / 11（64 位大全套）</h3>
+                <div class="dl-sub">图形化安装向导 · 可自由勾选组件（默认全选）</div>
+              </div>
+              <span class="tag-gold">Windows x64</span>
+            </div>
+            <ul class="dl-items" style="margin-top: 18px;">
+              <li>声学觉醒桌面独立版（系统托盘常驻 + 音频引擎向导）</li>
+              <li>Windows APO 系统音频引擎（自动备份原厂注册表）</li>
+              <li>声学觉醒 Virtual ASIO 64 位虚拟桥接驱动</li>
+              <li>64 位 VST3 插件（自动部署至 Common Files\VST3）</li>
+            </ul>
+          </div>
+          <div class="dl-actions">
+            <a class="btn btn-gold" href="https://github.com/KeenyHo/AcousticWake/releases/download/v2.0.0/AcousticWake-v2.0.0-Windows-x64-Setup.exe">
+              下载 Windows 全套安装器 (.exe) ↓
+            </a>
+            <a class="btn btn-dark" href="https://github.com/KeenyHo/AcousticWake/blob/main/docs/Windows-APO%E4%B8%8E%E8%99%9A%E6%8B%9FASIO%E9%85%8D%E7%BD%AE%E6%95%99%E7%A8%8B.md" target="_blank" rel="noopener">配置教程</a>
+          </div>
+        </div>
+
+        <!-- macOS Card -->
+        <div class="dl-card mac">
+          <div>
+            <div class="dl-top">
+              <div>
+                <h3>macOS 11+ 通用版（M1–M4 + Intel）</h3>
+                <div class="dl-sub">Apple Silicon &amp; Intel 原生 Universal Binary · 免降级 SIP</div>
+              </div>
+              <span class="tag-green">Universal · 已验证</span>
+            </div>
+            <ul class="dl-items" style="margin-top: 18px;">
+              <li>声学觉醒桌面独立版（/Applications/声学觉醒.app）</li>
+              <li>CoreAudio HAL 纯用户态虚拟声卡（免内核扩展 / 自动重载）</li>
+              <li>通用 VST3 插件（通过 Steinberg vst3validator 官方认证）</li>
+              <li>通用 Audio Unit 插件（通过 Apple auval 认证，原生支持 Logic Pro）</li>
+            </ul>
+          </div>
+          <div class="dl-actions">
+            <a class="btn btn-gold" href="https://github.com/KeenyHo/AcousticWake/releases/download/v2.0.0/AcousticWake-v2.0.0-macOS-Universal.dmg">
+              下载 macOS 通用版安装镜像 (.dmg) ↓
+            </a>
+            <a class="btn btn-dark" href="https://github.com/KeenyHo/AcousticWake/blob/main/docs/macOS%E5%AE%89%E8%A3%85%E4%B8%8E%E9%A6%96%E6%AC%A1%E8%BF%90%E8%A1%8C%E6%8C%87%E5%8D%97.md" target="_blank" rel="noopener">安装指南</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Standalone Plugins Strip -->
+      <div class="plugin-strip">
+        <div>
+          <h4>仅需 DAW 单独插件版？（含 Linux x64）</h4>
+          <p>适合仅在 Cubase / Logic Pro / Studio One / REAPER / Ableton Live / FL Studio 中挂载母带总线的用户</p>
+        </div>
+        <div class="plugin-links">
+          <a class="btn btn-dark" href="https://github.com/KeenyHo/AcousticWake/releases/download/v2.0.0/AcousticWake-v2.0.0-Windows-x64-VST3.zip">Win VST3 (.zip)</a>
+          <a class="btn btn-dark" href="https://github.com/KeenyHo/AcousticWake/releases/download/v2.0.0/AcousticWake-v2.0.0-macOS-Universal-VST3.zip">macOS VST3 (.zip)</a>
+          <a class="btn btn-dark" href="https://github.com/KeenyHo/AcousticWake/releases/download/v2.0.0/AcousticWake-v2.0.0-macOS-Universal-AU.zip">macOS AU (.zip)</a>
+          <a class="btn btn-dark" href="https://github.com/KeenyHo/AcousticWake/releases/download/v2.0.0/AcousticWake-v2.0.0-Linux-x64-VST3.zip">Linux VST3 (.zip)</a>
+          <a class="btn btn-outline-gold" href="https://github.com/KeenyHo/AcousticWake/releases/latest" target="_blank" rel="noopener">全部 Releases ↗</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Docs Section -->
+  <section id="docs" style="padding-top: 24px;">
+    <div class="container">
+      <div class="sec-head">
+        <div class="sec-kicker">DOCUMENTATION</div>
+        <h2>详尽使用文档与常见问题</h2>
+      </div>
+      <div class="docs-grid">
+        <a class="doc-card" href="https://github.com/KeenyHo/AcousticWake/blob/main/docs/Windows-APO%E4%B8%8E%E8%99%9A%E6%8B%9FASIO%E9%85%8D%E7%BD%AE%E6%95%99%E7%A8%8B.md" target="_blank" rel="noopener">
+          <h4>🪟 Windows 路由教程</h4>
+          <p>30 秒选对 Windows APO、VST3 插件与 Virtual ASIO，防踩坑防双重叠加。</p>
+        </a>
+        <a class="doc-card" href="https://github.com/KeenyHo/AcousticWake/blob/main/docs/macOS%E5%AE%89%E8%A3%85%E4%B8%8E%E9%A6%96%E6%AC%A1%E8%BF%90%E8%A1%8C%E6%8C%87%E5%8D%97.md" target="_blank" rel="noopener">
+          <h4>🍎 macOS 安装指南</h4>
+          <p>Gatekeeper 首次放行、CoreAudio HAL 接管步骤、Logic Pro AU 挂载与一键卸载。</p>
+        </a>
+        <a class="doc-card" href="https://github.com/KeenyHo/AcousticWake/blob/main/docs/214%E6%9D%A1%E5%86%85%E7%BD%AE%E5%A3%B0%E5%AD%A6%E6%9B%B2%E7%BA%BF%E5%AE%8C%E6%95%B4%E7%9B%AE%E5%BD%95.md" target="_blank" rel="noopener">
+          <h4>🎛 214 条曲线目录</h4>
+          <p>查阅 15 大类 48 子类全部内置曲线声学特征、建议声道与监听参考说明。</p>
+        </a>
+        <a class="doc-card" href="https://github.com/KeenyHo/AcousticWake/blob/main/FAQ.md" target="_blank" rel="noopener">
+          <h4>❓ FAQ 与更新日志</h4>
+          <p>解答 WASAPI 独占、相位档位选择、防爆音锁定及与 sxjx.fun 协同问题。</p>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer>
+    <div class="container footer-inner">
+      <div>
+        <strong style="color: var(--text-1);">声学觉醒（Acoustic Wake）官方软件</strong> · 开发者：何岸文<br />
+        <span>需配合声学觉醒官方测量平台 <a href="https://sxjx.fun" target="_blank" rel="noopener" style="color:var(--gold-bright);">https://sxjx.fun</a> 使用</span>
+      </div>
+      <div class="footer-links">
+        <a href="https://sxjx.fun" target="_blank" rel="noopener">官方网站 sxjx.fun</a>
+        <a href="https://sxjx.fun/lab.html" target="_blank" rel="noopener">数据解析实验室</a>
+        <a href="https://github.com/KeenyHo/AcousticWake" target="_blank" rel="noopener">GitHub 文档仓库</a>
+        <a href="https://github.com/KeenyHo/AcousticWake/releases/latest" target="_blank" rel="noopener">Releases 下载</a>
+        <a href="https://github.com/KeenyHo/AcousticWake/issues" target="_blank" rel="noopener">问题反馈</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    const slides = [
+      {
+        src: "assets/images/preview-2-precal.png",
+        title: "前置校准与六段频响诊断",
+        desc: "完整呈现检测评分、信噪比 SNR、时钟漂移、实测频响、前置校准补偿与六段声学诊断，与 sxjx.fun/lab.html 1:1 一致。",
+        tag: "同步 sxjx.fun/lab.html"
+      },
+      {
+        src: "assets/images/preview-3-targets.png",
+        title: "214 条目标曲线试听与 31 段拖拽微调",
+        desc: "支持 15 大类 214 条声学曲线实时试听、A/B 盲测对比、点调/柔和/宽带三画笔手绘微调，并可与前置校准叠加导出。",
+        tag: "214 条内置曲线"
+      },
+      {
+        src: "assets/images/preview-1-welcome.png",
+        title: "前置校准欢迎页 · 三路离线导入",
+        desc: "支持拖入黑金二维码报告图片、导入 _rep.json 完整报告或直接粘贴 sxjx.fun/s.html?d=... 链接，纯本地解码零上传。",
+        tag: "纯本地零上传"
+      },
+      {
+        src: "assets/images/preview-4-compact.png",
+        title: "660×270 精简常驻母带总线模式",
+        desc: "一键收起为迷你监测条常驻桌面或 DAW 角落，保留实时频谱、前置/目标独立开关、五档相位、自动防爆音与输入输出电平表。",
+        tag: "精简常驻条"
+      },
+      {
+        src: "assets/images/preview-5-win-engine.png",
+        title: "Windows 独立版：Windows APO + Virtual ASIO 向导",
+        desc: "自动检测实体 ASIO 声卡并给出防踩坑路由建议，一键启用/还原 Windows APO 全系统校准或启用硬件 ASIO 直通。",
+        tag: "Windows x64"
+      },
+      {
+        src: "assets/images/preview-6-mac-engine.png",
+        title: "macOS 独立版：CoreAudio HAL 免降级 SIP 引擎",
+        desc: "一键将系统默认输出切至声学觉醒虚拟声卡并转发至任意物理音箱/耳机/外接声卡，退出时自动恢复原设备绝不静音。",
+        tag: "macOS Universal"
+      }
+    ];
+
+    const tabs = document.querySelectorAll("#galleryTabs .tab-btn");
+    const imgEl = document.getElementById("galleryImg");
+    const titleEl = document.getElementById("galleryTitle");
+    const descEl = document.getElementById("galleryDesc");
+    const tagEl = document.getElementById("galleryTag");
+
+    tabs.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        tabs.forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        const s = slides[Number(btn.dataset.idx)];
+        imgEl.src = s.src;
+        imgEl.alt = s.title;
+        titleEl.textContent = s.title;
+        descEl.textContent = s.desc;
+        tagEl.textContent = s.tag;
+      });
+    });
+  </script>
+</body>
+</html>
