@@ -1,81 +1,54 @@
-# 声学觉醒（Acoustic Wake）v2.0.0 — macOS 通用版安装与使用指南
+# macOS 安装与首次运行
 
-> **官方出品**：声学觉醒（Acoustic Wake） · **开发者**：何岸文  
-> **官方网站**：[https://sxjx.fun](https://sxjx.fun) · **数据解析实验室**：[https://sxjx.fun/lab.html](https://sxjx.fun/lab.html)  
-> **系统要求**：macOS 11.0 (Big Sur) 及以上，原生 **Universal Binary（Apple Silicon M1 / M2 / M3 / M4 + Intel）**
+[返回主页](../README.md)　/　[下载 v2.2.1](https://github.com/KeenyHo/AcousticWake/releases/tag/v2.2.1)
 
----
+![播放设备配置示例](assets/images/mac.png)
 
-## 一、安装包包含的全部组件（安装时可自由勾选）
+Apple Silicon 和 Intel Mac 共用同一套程序。请先保存工作并退出音频软件。
+安装包采用本地临时签名，未经 Apple 公证。请从项目的 GitHub Releases 下载，核对 SHA-256。
+如系统阻止打开，请确认来源并遵循设备的安全策略。不要关闭 SIP 或全局安全检查。
 
-下载并打开 **`声学觉醒-macOS-Universal-v2.0.0.dmg`**，双击其中的 **`声学觉醒-v2.0.0-安装程序.pkg`**，默认勾选全部 4 项组件（也可点击「自定」按需选择）：
+## 听系统声音
+1. 打开 DMG，运行其中的 PKG。选择「声学觉醒 独立版」和 CoreAudio HAL 驱动。
+   安装 HAL 会短暂重启音频服务。安装后若未出现新设备，请重启 Mac 再检查。
+2. 打开「应用程序」里的「声学觉醒」，进入「配置」。左边选耳机、音箱或声卡。
+   先调低音量，点「播放测试音 5 s」。听到噪声说明所选实际输出能发声。再次点按可提前停止。
+3. 点「设为系统输出」。如果系统请求音频输入权限，请按需要授权。
+   让音乐软件跟随系统默认输出，播放一段熟悉的音乐。确认能听见，且 IN 和 OUT 电平都随音乐跳动。
+   若只有测试音有声，请确认系统声音输出为「声学觉醒系统音频」，检查隐私权限，重开播放器。
+4. 点「进入曲线」再打开「曲线目录」，选分类并试听。先降低音量，再点「原声」比较变化。
+   手动微调后，用「另存为」保留副本。没有测量报告也能直接使用目标曲线。
 
-| 组件 | 安装路径 | 适用场景 |
-| :--- | :--- | :--- |
-| **声学觉醒 独立版** | `/Applications/声学觉醒.app` | 全系统声学校准控制中心、顶部菜单栏驻留、离线导入 `sxjx.fun` 报告、214 条曲线试听与 660×270 精简条 |
-| **CoreAudio HAL 虚拟音频驱动** | `/Library/Audio/Plug-Ins/HAL/AcousticWakeAudio.driver` | 纯用户态 AudioServerPlugIn（**免内核扩展、免降级 SIP**），让 Apple Music / 网易云 / Safari / B 站 / 剪辑软件全部实时校准 |
-| **VST3 插件（Universal）** | `/Library/Audio/Plug-Ins/VST3/AcousticWakeCurve.vst3` | Cubase / Studio One / Ableton Live / REAPER / FL Studio 监听与母带总线（通过官方 `vst3validator` 验证） |
-| **Audio Unit (AU) 插件（Universal）** | `/Library/Audio/Plug-Ins/Components/AcousticWakeCurve.component` | Apple Logic Pro / GarageBand / MainStage 原生插件（通过官方 `auval -v aufx AwCr Awke` 验证） |
+关闭窗口会保留菜单栏程序。停用时可在系统设置的声音输出中选回音箱，再从菜单栏彻底退出。
+若系统输出由程序接管，正常退出时程序会尝试还原。下次启动可能恢复此前的接管设置。
 
----
+## 导入校准与叠加回测
 
-## 二、安装步骤（含 Apple Gatekeeper 首次打开放行）
+![回测确认](assets/images/review.png)
 
-1. 双击挂载 **`声学觉醒-macOS-Universal-v2.0.0.dmg`**。
-2. 双击运行其中的 **`声学觉醒-v2.0.0-安装程序.pkg`**，按向导完成安装。
-3. **如遇 macOS 提示“无法验证开发者”或“来自身份不明的开发者”**（本版本采用 Ad-Hoc 签名，尚未提交 Apple 公证）：
-   - **方法 A（推荐）**：按住键盘 `Control` 键（或右键点击 `.pkg` 安装程序）→ 选择 **「打开」** → 在弹窗中点击 **「打开」**。
-   - **方法 B**：前往 **系统设置 → 隐私与安全性**，滑到最底部点击 **「仍要打开」**。
-   - **方法 C（终端一步放行全部组件）**：
-     ```bash
-     sudo xattr -cr \
-       /Applications/声学觉醒.app \
-       /Library/Audio/Plug-Ins/HAL/AcousticWakeAudio.driver \
-       /Library/Audio/Plug-Ins/VST3/AcousticWakeCurve.vst3 \
-       /Library/Audio/Plug-Ins/Components/AcousticWakeCurve.component
-     ```
-4. 安装结束时，安装器会自动平滑重启 CoreAudio 音频服务（静音约 1 秒），虚拟声卡即刻就绪，**无需重启电脑**。
+1. 在 https://sxjx.fun 测量。进入「校准」，导入 JSON、二维码图片或报告链接。
+   每次导入新报告都默认关闭「1 kHz 对齐」。原来保存的工程会保留已有选择。
+2. 保持补偿开启、关闭「原声」。保持位置、音量、曲线、播放设备不变，重新测量。
+   先确认测量声音经过本次校准。若使用工作站插件，浏览器播放的声音可能没有经过插件。
+3. 点「叠加回测」，导入新报告。检查最大提升和触发保护的频点，调低音量再确认。
+   开启目标曲线时按当前目标修正，关闭时以平直为目标。回测沿用本轮对齐设置。
+4. 回测没有固定次数限制。只在获得新测量后继续。每次可点「撤销回测」退回一步。
+   撤销会一起撤回这一轮后的微调，恢复原始校准时音量可能升高。请先调低音量。
+   「重新导入」用于换一份原始报告，确认替换后会清空该报告的回测记录。
 
----
+每轮按剩余偏差最多修正 ±3 dB，原有超限的补偿会同时降至上限以内。叠加后开启自动防削波，
+补偿强度设为 100% 并以此为上限。校准提升累计最多 +6 dB，40 Hz 及以下和 16 kHz 及以上
+最多 +3 dB。两端比目标低 9 dB 或更多时停止追加提升。目标曲线和输出增益另计。
+如果低频或高频始终有较大衰减，请先检查设备频响和测量位置，避免反复追补。
 
-## 三、独立版全系统声学校准（2 步即用）
+## 仅使用音乐工作站
+可以只安装 AU 或 VST3。解压单独的插件包后，复制完整组件，重新扫描插件。
+- AU    /Library/Audio/Plug-Ins/Components/AcousticWakeCurve.component
+- VST3  /Library/Audio/Plug-Ins/VST3/AcousticWakeCurve.vst3
+Logic Pro 和 GarageBand 选 AU。其他宿主按支持情况选择一种格式。
+监听校准只挂在监听路径上，避免和系统处理叠加。导出作品前确认校准没有写入成品。
 
-1. 打开「应用程序」中的 **「声学觉醒」**，点击顶部 **「音频引擎」** 标签页。
-2. 点击顶部绿色按钮 **「一键设为系统默认输出」**（将 macOS 默认输出切换为 `声学觉醒系统音频`），然后在左栏物理设备列表中选中您实际正在听的音箱、耳机或外接声卡。
-3. 切换至 **「前置校准」** 导入您在 **[https://sxjx.fun](https://sxjx.fun)** 测得的报告（二维码图片 / `_rep.json` / 粘贴 `s.html?d=...` 链接），或进入 **「目标试听」** 实时试听 214 条参考曲线！
+## 卸载
 
-> **贴心保护**：关闭主窗口会自动最小化至顶部菜单栏持续在后台工作；彻底退出「声学觉醒」App 时，软件会自动将 macOS 系统默认输出还原为您选中的物理设备，绝不会让电脑没声音。
-
----
-
-## 四、Logic Pro / Cubase 等 DAW 混音建议
-
-- 在 DAW 混音或母带监听时，**推荐直接在监听总线 / 母带总线挂载已安装的 AU（Logic Pro / GarageBand）或 VST3（Cubase / Studio One / REAPER / Live）插件**，延迟最低且由 DAW 自动完成精准 PDC 延时补偿。
-- 使用 DAW 插件时，请将 macOS 系统输出保持在您的实体声卡，或在独立版菜单栏点击 **「直通（Bypass）」**，避免独立版与插件双重叠加校准曲线。
-- 导出混音成品前，请记得将挂载在 Master 总线上的插件点击 **「直通」**（挂在 Control Room / Monitoring FX / Listen Bus 则无需手动关闭）。
-
----
-
-## 五、单独插件版安装（仅需 DAW 插件时）
-
-如果不需要全系统校准，也可以直接下载 Releases 中的单独插件包：
-- **VST3**：解压 `声学觉醒-macOS-Universal-VST3-v2.0.0.zip`，将 `AcousticWakeCurve.vst3` 复制到 `/Library/Audio/Plug-Ins/VST3/`（或 `~/Library/Audio/Plug-Ins/VST3/`）。
-- **Audio Unit (AU)**：解压 `声学觉醒-macOS-Universal-AU-v2.0.0.zip`，将 `AcousticWakeCurve.component` 复制到 `/Library/Audio/Plug-Ins/Components/`（或 `~/Library/Audio/Plug-Ins/Components/`）。
-
----
-
-## 六、如何彻底卸载
-
-如需完整移除所有组件，在终端执行以下命令即可：
-
-```bash
-sudo rm -rf /Applications/声学觉醒.app
-sudo rm -rf /Library/Audio/Plug-Ins/HAL/AcousticWakeAudio.driver
-sudo rm -rf /Library/Audio/Plug-Ins/VST3/AcousticWakeCurve.vst3
-sudo rm -rf /Library/Audio/Plug-Ins/Components/AcousticWakeCurve.component
-sudo killall -9 coreaudiod
-```
-
----
-
-如需进行车载音响、桌面音箱、耳机声学实测并生成校准报告，请访问声学觉醒官网：**[https://sxjx.fun](https://sxjx.fun)**
+卸载前切回实际输出，关掉登录后启动，退出程序和音频软件。
+只移除本软件的 App、上述插件和 /Library/Audio/Plug-Ins/HAL/AcousticWakeAudio.driver，重启 Mac。

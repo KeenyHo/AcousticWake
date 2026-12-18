@@ -1,6 +1,6 @@
 * 声学觉醒 (Acoustic Wake) 示例自定义实测曲线文件 (REW / 通用 TXT 格式)
 * 开发者：何岸文 | 官网：https://sxjx.fun
-* 在插件右上角点击「+ 导入」按钮即可加载此类 .txt / .csv / Equalizer APO GraphicEQ 文件
+* 打开「曲线」，点击列表上方的「导入」，选择 .txt / .csv 或 Equalizer APO GraphicEQ 文件。
 * 若文件为 REW 原始声压级 (如 65-85 dB SPL)，插件将自动以 500Hz-2kHz 均值归一化至 0 dB！
 * Freq(Hz)  SPL(dB)
 20.0        73.5
